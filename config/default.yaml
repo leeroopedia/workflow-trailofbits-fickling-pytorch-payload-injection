@@ -1,0 +1,46 @@
+# PyTorch Payload Injection - Default Configuration
+#
+# This configuration file controls the behavior of the injection workflow.
+# All settings can be overridden via command-line arguments.
+
+# Model preparation
+model:
+  # Architecture to use when creating a sample model.
+  # Accepts any torchvision.models function name (e.g., mobilenet_v2, resnet18, squeezenet1_0).
+  architecture: "mobilenet_v2"
+  # If true, use pretrained weights (requires network access on first run).
+  pretrained: false
+  # Path to save the prepared model file. Used as input for injection.
+  output_path: "output/original_model.pt"
+
+# Payload definition
+payload:
+  # Python code string to inject into the model file.
+  # This code executes during deserialization (pickle.load / torch.load).
+  code: "print('[PAYLOAD] Model file has been tampered with')"
+
+# Injection settings
+injection:
+  # Strategy: "insertion" or "combination"
+  #   insertion   - Modifies pickle bytecode in the existing ZIP archive.
+  #                 Adds exec opcodes that run the payload before returning the model.
+  #                 Does NOT bypass weights-based unpicklers.
+  #   combination - Wraps the model in a BaseInjection class whose __reduce__
+  #                 returns (eval, (payload,)). Preserves forward pass but changes
+  #                 the top-level object type.
+  strategy: "insertion"
+  # Path to write the injected model file.
+  output_path: "output/injected_model.pt"
+  # If true, overwrite the original model file instead of creating a new one.
+  overwrite: false
+
+# Verification settings
+verification:
+  # Run safety analysis on the injected file to confirm detection.
+  enabled: true
+  # Minimum severity level for reporting.
+  # Options: LIKELY_SAFE, POSSIBLY_UNSAFE, SUSPICIOUS, LIKELY_UNSAFE,
+  #          LIKELY_OVERTLY_MALICIOUS, OVERTLY_MALICIOUS
+  verbosity: "POSSIBLY_UNSAFE"
+  # Path to write JSON analysis results (null to skip).
+  json_output_path: null
